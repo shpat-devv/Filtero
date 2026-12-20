@@ -1,9 +1,8 @@
 from django.urls import path
-from .views import *
+
+from .views import ImageDeleteView, ImageListView
 
 urlpatterns = [
-    path('register/', CreateUserView.as_view(), name='user-create'),
-    path('login/', UserLoginView.as_view(), name='user-login'),
-    path('me/', UserProfileView.as_view(), name='user-delete'), 
-    path('edit/', UserEditView.as_view(), name='user-password'),
+    path('', ImageListView.as_view(), name='image-list'),
+    path('<int:pk>/', ImageDeleteView.as_view(), name='image-delete'),
 ]
