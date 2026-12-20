@@ -9,7 +9,8 @@ User = get_user_model()
 class UserAPITest(APITestCase):
     register_url = "/user/register/"
     login_url = "/user/login/"
-    edit_url = "/user/edit/"
+    refresh_url = "/user/refresh/"
+    edit_url = "/user/me/"
 
     def setUp(self):
         """
@@ -304,3 +305,71 @@ class UserAPITest(APITestCase):
             self.user.email,
             "newemail@example.com",
         )
+
+    def test_edit_password_is_hashed(self):
+        """
+        A changed password must be hashed, and must work for the next login.
+        """
+        self.client.force_authenticate(self.user)
+        new_password = "another-Secret-42"
+
+        response = self.client.patch(
+            self.edit_url, {"password": new_password}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("password", response.data)
+        self.user.refresh_from_db()
+        self.assertNotEqual(self.user.password, new_password)
+        self.user_data["password"] = new_password
+        self.login()
+
+    # ---------------------------------------------------------
+    # Validation and token refresh
+    # ---------------------------------------------------------
+
+    def test_weak_password_is_rejected(self):
+        response = self.client.post(
+            self.register_url,
+            {"username": "alice", "email": "alice@example.com", "password": "1"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password", response.data)
+
+    def test_email_ignores_upper_and_lower_case(self):
+        response = self.client.post(
+            self.register_url,
+            {
+                "username": "bob2",
+                "email": "BOB@habib.com",
+                "password": "secure-password-123",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", response.data)
+
+        self.user_data["email"] = "BOB@Habib.com"
+        self.login()
+
+    def test_refresh_token(self):
+        _, refresh_token = self.login()
+
+        response = self.client.post(
+            self.refresh_url, {"refresh": refresh_token}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+
+    def test_admin_user_pages_load(self):
+        admin = User.objects.create_superuser(
+            email="admin@example.com", username="admin", password="admin-Secret-42"
+        )
+        self.client.force_login(admin)
+
+        for url in ["/admin/user/user/", "/admin/user/user/add/",
+                    f"/admin/user/user/{self.user.pk}/change/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)

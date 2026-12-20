@@ -1,22 +1,35 @@
-from pathlib import Path
-from datetime import timedelta
-from dotenv import load_dotenv
 import os
+from datetime import timedelta
+from pathlib import Path
 
-load_dotenv()
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY')
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS').split(",") 
-CSRF_TRUSTED_ORIGINS = ["https://localhost:8000"]
+load_dotenv(BASE_DIR / '.env')
 
-DEBUG = os.getenv('DEBUG')
+
+def env_list(name):
+    """Read a comma-separated environment variable as a list."""
+    return [item.strip() for item in os.getenv(name, '').split(',') if item.strip()]
+
+
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY is not set. Copy .env.example to .env first.')
+
+# Environment variables are always text, so "False" has to be compared, not just read.
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
+CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS')
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 AUTH_USER_MODEL = 'user.User'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
 #JWT support
 REST_FRAMEWORK = {
@@ -29,7 +42,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
@@ -45,7 +58,6 @@ INSTALLED_APPS = [
     'corsheaders',
 
     'user',
-    'image',
 ]
 
 MIDDLEWARE = [
