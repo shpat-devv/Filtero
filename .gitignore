@@ -37,6 +37,9 @@ db.sqlite3-journal
 media/
 staticfiles/
 
+# Compiled C filter (build it with make)
+backend/image/image_process/filter
+
 # ================================
 # Node / React / Vite
 # ================================
@@ -50,6 +53,9 @@ frontend/build/
 
 # Vite
 frontend/.vite/
+
+# Angular
+.angular/
 
 # Frontend environment variables
 frontend/.env
