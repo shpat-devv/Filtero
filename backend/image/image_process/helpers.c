@@ -1,5 +1,7 @@
+#include <stdio.h>
+#include <stdlib.h>
+
 #include "helpers.h"
-#include "stdio.h"
 
 // Convert image to grayscale
 void grayscale(int height, int width, RGBTRIPLE image[height][width])
@@ -45,15 +47,13 @@ void sepia(int height, int width, RGBTRIPLE image[height][width])
 void reflect(int height, int width, RGBTRIPLE image[height][width])
 {
     for (int h = 0; h < height; h++) {
-        int index = 0;
         for (int w = 0; w < width / 2; w++) {
-            RGBTRIPLE left_pixel = image[h][width - index];
-            RGBTRIPLE right_pixel = image[h][w];
+            // The last pixel in a row is at width - 1, not width
+            int opposite = width - 1 - w;
 
-            image[h][w] = left_pixel;
-            image[h][width - index] = right_pixel;
-
-            index += 1;
+            RGBTRIPLE left_pixel = image[h][w];
+            image[h][w] = image[h][opposite];
+            image[h][opposite] = left_pixel;
         }
     }
 }
@@ -62,7 +62,13 @@ void reflect(int height, int width, RGBTRIPLE image[height][width])
 void blur(int height, int width, RGBTRIPLE image[height][width])
 {
     // Make a copy so updates don't affect neighboring pixels mid-calculation
-    RGBTRIPLE copy[height][width];
+    // malloc is needed because large photos do not fit on the stack
+    RGBTRIPLE(*copy)[width] = malloc(height * sizeof(*copy));
+    if (copy == NULL) {
+        fprintf(stderr, "Not enough memory to blur image.\n");
+        exit(7);
+    }
+
     for (int h = 0; h < height; h++) {
         for (int w = 0; w < width; w++) {
             copy[h][w] = image[h][w];
@@ -108,5 +114,6 @@ void blur(int height, int width, RGBTRIPLE image[height][width])
             image[h][w] = new_pixel;
         }
     }
-}
 
+    free(copy);
+}

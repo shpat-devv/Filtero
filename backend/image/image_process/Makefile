@@ -1,2 +1,10 @@
-filter:
-	clang -ggdb3 -gdwarf-4 -O0 -Qunused-arguments -std=c11 -Wall -Werror -Wextra -Wno-gnu-folding-constant -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable -Wshadow -lm -o filter filter.c helpers.c -arch x86_64
+# Build the filter program:        make
+# Build it without dependencies:   make LDFLAGS=-static   (Linux, used for deployment)
+CFLAGS = -std=c11 -O2 -Wall -Wextra
+
+filter: filter.c helpers.c helpers.h bmp.h
+	$(CC) $(CFLAGS) -o filter filter.c helpers.c $(LDFLAGS)
+
+.PHONY: clean
+clean:
+	rm -f filter
