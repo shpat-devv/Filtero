@@ -1,1 +1,64 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles: colors, fonts and the page background shared by every page */
+
+:root {
+  --color-primary: #ffffff;
+  --color-secondary: #0f0f0f;
+  --color-background: #121212;
+  --color-accent: #6f00ff;
+
+  --color-surface: #1e1e1e;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 6px 25px rgba(0, 0, 0, 0.35);
+
+  --font-family: 'Inter', 'Roboto', sans-serif;
+  --font-title: 'Poppins', sans-serif;
+
+  --spacing-unit: 8px;
+  --border-radius: 12px;
+}
+
+body {
+  background: linear-gradient(135deg, var(--color-background), #000);
+  color: var(--color-primary);
+  font-family: var(--font-family);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Thin white line under the header */
+.spacer {
+  background-color: var(--color-primary);
+  height: 1px;
+  width: 95%;
+  margin-top: 50px;
+  border: none;
+}
+
+/* Purple gradient button used on the home page and in dialogs */
+.cta-button {
+  width: 220px;
+  height: 60px;
+  border-radius: var(--border-radius);
+  border: none;
+  background: linear-gradient(135deg, var(--color-accent), #8b2eff);
+  color: var(--color-primary);
+  font-size: 18px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(111, 11, 226, 0.3);
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cta-button:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(111, 11, 226, 0.5);
+}
+
+.cta-button:disabled {
+  cursor: wait;
+}
